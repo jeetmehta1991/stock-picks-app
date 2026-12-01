@@ -10,10 +10,11 @@ REGENERATED WHOLE at every config landing - by the landing supervisor the engine
 
 ## Landings - what the supervisor recorded (B2520)
 
-83 cube(s) landed through the supervisor; **0 not yet reported to the owner**.
+84 cube(s) landed through the supervisor; **1 not yet reported to the owner** (output_b3139q_r217_nw_p2_3_p1_j4bc78dbe_p2_3_p1_j4bc78dbe).
 
 | cube | landed | via | battery exit | blocking | WARN/FAIL findings | committed | pushed | reported |
 |---|---|---|---|---|---|---|---|---|
+| output_b3139q_r217_nw_p2_3_p1_j4bc78dbe_p2_3_p1_j4bc78dbe | 2026-11-18T16:02:47 | engine-hook | 0 | none | 0 | 41a79720e | True | **NO** |
 | output_b3139q_r217_nw_p2_2_p1_j4bc78dbe_p2_2_p1_j4bc78dbe | 2026-11-18T11:53:05 | engine-hook | 0 | none | 0 | 3ed16a5f3 | True | yes 2026-11-18T11:59:44 |
 | output_b3139q_r217_nw_p2_1_p1_j4bc78dbe_p2_1_p1_j4bc78dbe | 2026-11-18T06:36:19 | engine-hook | 0 | none | 0 | a8ff8a04d | True | yes 2026-11-18T06:58:22 |
 | output_b3139q_r217_nw_p2_0_p1_j4bc78dbe_p2_0_p1_j4bc78dbe | 2026-11-18T02:18:57 | engine-hook | 0 | none | 0 | e87494529 | True | yes 2026-11-18T03:46:28 |
@@ -608,6 +609,8 @@ _SUPERSEDED configs, ranked above as evidence and excluded from the per-tier bes
 | step_derivation | Step-1: manifest window.end 2025-05-05 <= HO_START ... | PASS | - |
 | family_dispatch | news_momentum_long: manifest arms[0] gate_budget={"news_mome ... | PASS | - |
 | step4_rederive | exit 0; [PASS] re-derived close_above_open 50/50; ... | PASS | - |
+
+**Orchestrator check (run_wave, appended to step 1):** run_wave verified 10560 cube rows across 1 leg(s); M6 boundary drops (B1076 caveat, measured): none - single leg
 
 **Independent re-derivation of sampled trades (step 4)**
 
