@@ -231,8 +231,8 @@ def main() -> int:
     read = json.loads(Path(a.read_artifact).read_text(encoding="utf-8"))
     dropped = None
     if a.drop_non_pit:
-        from pit_axes import drop_non_pit
-        _cube = (read.get("cube_dir") or "").split(" (")[0] or None
+        from pit_axes import cube_dir_path, drop_non_pit
+        _cube = cube_dir_path(read.get("cube_dir"))      # S6-B3461: one parser
         art, read, dropped = drop_non_pit(art, read, _cube)
         if not art.get("rows"):
             raise SystemExit("REFUSED (S6-B3455): no cell is left once the "

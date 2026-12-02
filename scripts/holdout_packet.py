@@ -134,7 +134,7 @@ def preflight(kind: str, path: str, doc: dict, siblings: list[str],
     import pit_axes
     _axes = ({a.get("key") for a in doc.get("axes") or []} if kind == "depth"
              else {r.get("axis") for r in doc.get("rows") or []})
-    _cube = doc.get("cube_dir") or doc.get("cube") or None
+    _cube = pit_axes.cube_dir_path(doc.get("cube_dir") or doc.get("cube"))   # S6-B3461
     for ax, why in pit_axes.non_pit_axes(_axes, _cube).items():
         disclosures.append(f"NOT POINT-IN-TIME axis {ax}: {why} - its cells' holdout "
                            "lines are not admissible as is (S6-B3139ar dropped it for "

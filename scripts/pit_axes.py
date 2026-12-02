@@ -61,11 +61,28 @@ CORRECTIONS = (
 )
 
 
+def cube_dir_path(value) -> str | None:
+    """S6-B3461 (B3139q-r218b): an artifact's cube_dir as a directory name.
+    The breadth writers (breadth_step1_grid, breadth_step2_read,
+    breadth_holdout_null, institutional_companion_screen) record the default
+    cube as 'output_r5_merged_1_7 (default)' - a label for the JSON's reader,
+    not a path - and the portfolio resolver opened that string as a directory
+    and refused both S6-B3423 admissions. ONE definition for every consumer
+    that opens the directory: a single trailing parenthesised label is
+    stripped, a parenthesis inside the path itself is kept, an empty value is
+    None (test_b3461 holds the readers to it)."""
+    s = str(value or "").strip()
+    if s.endswith(")") and " (" in s:
+        head, _, label = s.rpartition(" (")
+        if "(" not in label and ")" not in label[:-1]:
+            s = head.rstrip()
+    return s or None
+
 def _post_fix(cube, commit: str, root: Path = ROOT) -> tuple[bool, str]:
     """(stored values follow the correction, why) for one cube directory."""
     if not cube or R5_CUBE in str(cube).replace(chr(92), "/"):
         return False, f"{R5_CUBE} was built in 2026-07, before the correction"
-    cube = str(cube).split(" (")[0]          # a grid's label suffix, ' (default)'
+    cube = cube_dir_path(cube)          # a grid's label suffix, ' (default)' (S6-B3461)
     man = Path(cube) if Path(cube).is_absolute() else root / cube
     if man.suffix:                       # a file inside the cube - its directory
         man = man.parent

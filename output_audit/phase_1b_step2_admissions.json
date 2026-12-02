@@ -1000,6 +1000,64 @@
     "net_source": "output_audit/b3145_pairs_prod_breadth_step3_read.json"
    },
    "admission_checks": "output_audit/b3145_pairs_admission_checks.json"
+  },
+  {
+   "ticket": "S6-B3423",
+   "ruled": "2026-12-01",
+   "ruling_verbatim": "Both, as recommended (Recommended)",
+   "strategy": "tema_dema",
+   "direction": "long",
+   "config": {
+    "campaign": "S6-B3423 offline roster sprint, batch 2 - breadth Step 1 output_audit/b3423_tema_dema_breadth_net_long.json and its holdout read",
+    "axes": "production producer + breadth gold_silver_20d_pct_change >= 0.0367",
+    "producer_combination": "production defaults (R5 merged cube, long leg, NET basis, survival filter on)"
+   },
+   "grid_artifact": "output_audit/b3423_tema_dema_breadth_step2_read_long.json",
+   "combination": {
+    "axis": "gold_silver_20d_pct_change",
+    "op": "ge",
+    "level": 0.0367
+   },
+   "exit": "time_stop_10d",
+   "universe": "R5 merged cube output_r5_merged_1_7 (544-ticker universe; 341 line trades full period)",
+   "window": "4 years 2022-05-05 .. 2026-05-05 (IS 3y + 1y holdout)",
+   "review_status": "GRID-SELECTED-OWNER-RULED / DISCLOSED-RE-READ / ONE-EPISODE-HOLDOUT",
+   "review_note": "All six gates at time_stop_10d on the b3423 breadth read, NET basis: HO sharpe 1.584 psr 0.9991 PF 3.07 sortino 3.81 n 54/341; ci_lo 0.205 reported (not a gate); IS sharpe 2.081. LABELS travel: the holdout was a DISCLOSED-RE-READ - the depth read output_audit/b3423_tema_dema_long_net_step2_ao_holdout.json spent it first, and the owner's 'Read all 5 (Recommended)' accepted the disclosure; the line is the read's best point-in-time line by holdout Sharpe (GRID-SELECTED-OWNER-RULED). ONE-EPISODE-HOLDOUT: its 54 holdout entries span 3 months, 2026-04 holding 48.1 pct; holdout Sharpe 0.943 without that month (n 28). CHANCE (the read's 300-shuffle holdout null): 12 all-six qualifier lines against 0.5 by chance (p 0.0033); this line's holdout Sharpe beats the null's 95th percentile 0.76 (p 0.0033 if pre-chosen); the family's best lower bound 0.918 beats its null 95th percentile 0.402 (p 0.0066). OWN LIFT: the filter takes the side's unfiltered holdout Sharpe at the same exit from -0.109 (193 trades) to 1.584, +1.693; CONTROL (the read's comparison on pead_long_high_yoy_growth_only's own fires): the same filter moves the control's holdout Sharpe by 0.379 (0.696 -> 1.075, 37 trades). REGIME ENTRY UNRULED (runbook 6.3 step 10, S6-B3237 (A)): tema_dema holds the limiting affinity entry {bear}; this line's own trades - holdout: bear 12 @ 9.31 pct mean net (Sharpe None), bull+neutral 42 @ 1.633 pct (Sharpe 0.959); in-sample: bear 224 @ 2.998 pct, bull+neutral 63 @ 1.387 pct (output_audit/b3423_tema_dema_regime_entry_evidence.json, beside output_audit/b3237_regime_entry_evidence.md) - the ruling is the owner's. DE-DUP (runbook 6.3 step 3): the line's entry set is contained in each admitted strategy's R5 entries at most 0.1232 (vs institutional_recent_init_momentum_long) - below the 0.70 line against 16 of 16 admitted strategies, a bound on the Jaccard against any of their lines - and it shares 0 entries with rsi_oversold's admitted line (output_audit/b3423_admission_checks.json). PIT: gold_silver_20d_pct_change is not among the axes scripts/pit_axes.py names not point-in-time on the R5 cube. MIRROR: DUAL-SELF - tema_dema's own short branch is its mirror (build_phase_1b_roster.mirror_status); the breadth filter is not mirrored onto it (no economic mirror ruled for the short leg; asymmetry surfaced per CHECKLIST (m)). Engine wiring of the added filter is NEW-GATE work on its own owner word (runbook 6.3 step 7). Admission is not deployment.",
+   "net_rescore": {
+    "status": "ALREADY-NET",
+    "ruled": "S6-B3423: graded natively on the roster's net basis by its own breadth read (breadth_step1_grid.build_frame basis net calls roster_core.net_pnl - one definition); no separate re-score is owed",
+    "basis": "net = pnl.clip(+/-300.0) - 20.0/100 per roster_core.net_pnl",
+    "net_source": "output_audit/b3423_tema_dema_breadth_step2_read_long.json"
+   }
+  },
+  {
+   "ticket": "S6-B3423",
+   "ruled": "2026-12-01",
+   "ruling_verbatim": "Both, as recommended (Recommended)",
+   "strategy": "rsi_oversold",
+   "direction": "long",
+   "config": {
+    "campaign": "S6-B3423 offline roster sprint, batch 2 - breadth Step 1 output_audit/b3423_rsi_oversold_breadth_net_long.json and its holdout read",
+    "axes": "production producer + breadth sector_strongest_rs <= 0.0287",
+    "producer_combination": "production defaults (R5 merged cube, long leg, NET basis, survival filter on)"
+   },
+   "grid_artifact": "output_audit/b3423_rsi_oversold_breadth_step2_read_long.json",
+   "combination": {
+    "axis": "sector_strongest_rs",
+    "op": "le",
+    "level": 0.0287
+   },
+   "exit": "time_stop_20d",
+   "universe": "R5 merged cube output_r5_merged_1_7 (544-ticker universe; 194 line trades full period)",
+   "window": "4 years 2022-05-05 .. 2026-05-05 (IS 3y + 1y holdout)",
+   "review_status": "GRID-SELECTED-OWNER-RULED / FIRST-READ / D3-DEPARTURE-OWNER-RULED / SELECTION-ADJUSTED-P-0.19",
+   "review_note": "All six gates at time_stop_20d (the same row as regime_flip on this read) on the b3423 breadth read, NET basis: HO sharpe 1.814 psr 1.0 PF 4.593 sortino 3.12 n 54/194; ci_lo 0.809 reported (not a gate); IS sharpe 0.914. FIRST-READ: no earlier read of the subject's holdout (FIRST-READ / GRID-SELECTED). D3-DEPARTURE-OWNER-RULED: rule D3 (runbook 6.3 step 1, the highest holdout Sharpe) picks reverse_signal on this cell (holdout 2.143, ci_lo 0.017), whose in-sample Sharpe is -0.287; the owner took the 20-day exit, whose in-sample leg is positive, on a question that named the departure. CHANCE, with the COT axis scripts/pit_axes.py names not point-in-time dropped (output_audit/b3423_rsi_oversold_breadth_null_point_in_time.json): 20 qualifier lines against 4.01 by chance (p 0.0033); this line's holdout Sharpe beats its null 95th percentile 1.352 (p 0.01 if pre-chosen), but as the family's best lower bound (0.809) it sits below the null's 95th percentile 1.407 (p 0.1927, the selection-adjusted figure) - hence SELECTION-ADJUSTED-P-0.19. EPISODE: 54 holdout entries span 8 months, 2025-08 holding 25.9 pct; holdout Sharpe 1.713 without that month (n 40). OWN LIFT: the filter takes the side's unfiltered holdout Sharpe at the same exit from 0.609 (293 trades) to 1.814, +1.205; CONTROL (the read's comparison on pead_long_high_yoy_growth_only's own fires): the same filter moves the control's holdout Sharpe by -0.224 (0.739 -> 0.515, 103 trades), so the lift is not shared. REGIME ENTRY: none limiting - rsi_oversold holds no STRATEGY_REGIME_AFFINITY entry and is outside the S6-B3237 audit. DE-DUP (runbook 6.3 step 3): the line's entry set is contained in each admitted strategy's R5 entries at most 0.0361 (vs institutional_multi_quarter_persistence_long) - below the 0.70 line against 16 of 16 admitted strategies, a bound on the Jaccard against any of their lines - and it shares 0 entries with tema_dema's admitted line (output_audit/b3423_admission_checks.json). PIT: sector_strongest_rs is not among the axes scripts/pit_axes.py names not point-in-time on the R5 cube. MIRROR: DUAL-SELF - rsi_oversold's own short branch is its mirror (build_phase_1b_roster.mirror_status); the breadth filter is not mirrored onto it (no economic mirror ruled for the short leg; asymmetry surfaced per CHECKLIST (m)). Engine wiring of the added filter is NEW-GATE work on its own owner word (runbook 6.3 step 7). Admission is not deployment.",
+   "net_rescore": {
+    "status": "ALREADY-NET",
+    "ruled": "S6-B3423: graded natively on the roster's net basis by its own breadth read (breadth_step1_grid.build_frame basis net calls roster_core.net_pnl - one definition); no separate re-score is owed",
+    "basis": "net = pnl.clip(+/-300.0) - 20.0/100 per roster_core.net_pnl",
+    "net_source": "output_audit/b3423_rsi_oversold_breadth_step2_read_long.json"
+   }
   }
  ],
  "pruned_collinear_b2666": [

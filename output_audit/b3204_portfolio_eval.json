@@ -1,5 +1,5 @@
 {
-  "_doc": "S6-B3204 (owner approved 2026-10-18): the Phase-1B PORTFOLIO-UNIT evaluation - equal-weight blend of the 16 admitted lines' reproduced NET trade sets. DISCLOSED-RE-READ: the holdout window was read per-strategy at admission; this blend re-uses those banked trades and spends no new read. DISCLOSURES: equal weight per line (no admitted line carries a ruled tier); each trade at TRADE_FRACTION of book for the MDD scale; pnl realized at exit date, so intra-trade drawdown is understated. Day counts: Monday-to-Friday business days, window_bdays beside each window (S6-B3298); the SPY control counts exchange trading days.",
+  "_doc": "S6-B3204 (owner approved 2026-10-18): the Phase-1B PORTFOLIO-UNIT evaluation - equal-weight blend of the 18 admitted lines' reproduced NET trade sets. DISCLOSED-RE-READ: the holdout window was read per-strategy at admission; this blend re-uses those banked trades and spends no new read. DISCLOSURES: equal weight per line (no admitted line carries a ruled tier); each trade at TRADE_FRACTION of book for the MDD scale; pnl realized at exit date, so intra-trade drawdown is understated. Day counts: Monday-to-Friday business days, window_bdays beside each window (S6-B3298); the SPY control counts exchange trading days.",
   "basis": "net = roster_core.net_pnl (winsorize 300.0, cost 20.0 bps)",
   "trade_fraction": 0.015,
   "is_holdout_boundary": "2025-05-05",
@@ -113,39 +113,53 @@
       "strategy": "pairs_mean_reversion_long",
       "exit": "multi_tier_partial",
       "status": "OK",
-      "how": "ALREADY-NET read (artifact basis=net); condition re-applied on the Step-2 cube; counts reproduce 39/1890",
+      "how": "reproduced through breadth_step1_grid.build_frame (#290 gate, S6-B3461): counts 39/1890 and the five net metrics equal the read's row",
       "trades": 1890
+    },
+    {
+      "strategy": "tema_dema",
+      "exit": "time_stop_10d",
+      "status": "OK",
+      "how": "reproduced through breadth_step1_grid.build_frame (#290 gate, S6-B3461): counts 54/341 and the five net metrics equal the read's row",
+      "trades": 341
+    },
+    {
+      "strategy": "rsi_oversold",
+      "exit": "time_stop_20d",
+      "status": "OK",
+      "how": "reproduced through breadth_step1_grid.build_frame (#290 gate, S6-B3461): counts 54/194 and the five net metrics equal the read's row",
+      "trades": 194
     }
   ],
   "portfolio": {
     "full": {
       "days": 1039,
       "window_bdays": 1043,
-      "sharpe": 1.631,
-      "mdd_pct": -20.82,
-      "total_return_pct": 141.65,
-      "calmar": 1.146,
-      "deflated_sharpe": 1.429,
+      "sharpe": 1.902,
+      "mdd_pct": -18.64,
+      "total_return_pct": 195.86,
+      "calmar": 1.614,
+      "deflated_sharpe": 1.584,
       "psr": 1.0
     },
     "in_sample": {
       "days": 778,
       "window_bdays": 782,
-      "sharpe": 0.129,
-      "mdd_pct": -20.82,
-      "total_return_pct": 2.64,
-      "calmar": 0.041,
-      "deflated_sharpe": 0.129,
-      "psr": 0.5926
+      "sharpe": 0.418,
+      "mdd_pct": -18.64,
+      "total_return_pct": 14.1,
+      "calmar": 0.234,
+      "deflated_sharpe": 0.413,
+      "psr": 0.7929
     },
     "holdout": {
       "days": 261,
       "window_bdays": 261,
-      "sharpe": 4.558,
-      "mdd_pct": -5.68,
-      "total_return_pct": 135.44,
-      "calmar": 22.652,
-      "deflated_sharpe": 1.222,
+      "sharpe": 4.831,
+      "mdd_pct": -5.43,
+      "total_return_pct": 159.3,
+      "calmar": 27.793,
+      "deflated_sharpe": 1.714,
       "psr": 1.0
     }
   },
@@ -329,6 +343,26 @@
       "calmar": 12792.215,
       "deflated_sharpe": null,
       "psr": null
+    },
+    "tema_dema": {
+      "days": 258,
+      "window_bdays": 261,
+      "sharpe": 2.932,
+      "mdd_pct": -0.35,
+      "total_return_pct": 7.69,
+      "calmar": 21.681,
+      "deflated_sharpe": 2.488,
+      "psr": 1.0
+    },
+    "rsi_oversold": {
+      "days": 261,
+      "window_bdays": 261,
+      "sharpe": 2.411,
+      "mdd_pct": -0.22,
+      "total_return_pct": 2.45,
+      "calmar": 10.914,
+      "deflated_sharpe": 1.816,
+      "psr": 1.0
     }
   },
   "per_line_in_sample": {
@@ -491,6 +525,26 @@
       "calmar": -0.307,
       "deflated_sharpe": -0.878,
       "psr": 0.1044
+    },
+    "tema_dema": {
+      "days": 768,
+      "window_bdays": 782,
+      "sharpe": 1.632,
+      "mdd_pct": -0.76,
+      "total_return_pct": 6.84,
+      "calmar": 2.892,
+      "deflated_sharpe": 1.494,
+      "psr": 0.9997
+    },
+    "rsi_oversold": {
+      "days": 603,
+      "window_bdays": 782,
+      "sharpe": 0.983,
+      "mdd_pct": -0.74,
+      "total_return_pct": 4.17,
+      "calmar": 2.322,
+      "deflated_sharpe": 0.886,
+      "psr": 0.9917
     }
   },
   "status": "OK"

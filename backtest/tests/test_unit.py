@@ -30984,8 +30984,8 @@ def test_b2417_admission_mirror_is_counted_in_the_rollup():
     # B3115: three_white_soldiers c14 breadth admission + its declared
     # mirror three_black_crows_short (owner 2026-09-26) -> 31.
     # S6-B3145 (owner ruling 2026-10-13): pairs_mean_reversion_long admission
-    # + its registered mirror pairs_mean_reversion_short -> 33.
-    assert "= 33 distinct strategies" in tot[0], tot[0]
+    # + its registered mirror pairs_mean_reversion_short -> 33; S6-B3423 (2026-12-01): + tema_dema and rsi_oversold, each its own mirror -> 35.
+    assert "= 35 distinct strategies" in tot[0], tot[0]
 
     # reachability (B2208): the generator derives the roll-up from the
     # admissions record, not from a hand count
@@ -39557,9 +39557,9 @@ def test_b2825_status_groups_are_mutually_exclusive():
     assert _closed & _mirrors <= by["DONE-OWNER-CLOSED"]
     assert by["IN-ROSTER-MIRROR"] == _mirrors - _closed
     # S6-B3145 (owner 2026-10-13): + pairs_mean_reversion_short (an in-roster
-    # mirror) and + pairs_mean_reversion_long -> 8 mirrors, 33 in total
+    # mirror) and + pairs_mean_reversion_long -> 8 mirrors, 33 in total; S6-B3423 +2 dual-self -> 35
     assert st["IN-ROSTER-FUNNEL"] == 7 and st["IN-ROSTER-MIRROR"] == 8
-    assert d["phase1b_roster"]["total"] == 33
+    assert d["phase1b_roster"]["total"] == 35
     ro = sorted(r["strategy"] for r in rows if r["reopen_candidate"])
     assert ro == ["institutional_insider_combo_long",
                   "institutional_volume_confirmation_long"], ro
@@ -51316,7 +51316,7 @@ def test_b3137_status_precedence_puts_owner_closure_above_the_mirror_lane():
 # owner ruling).
 _B3145_CLOSED_MIRROR = {"pairs_mean_reversion_short"}
 _B3145_POST_FREEZE = {"pairs_mean_reversion_long", "pairs_mean_reversion_short"}
-
+_B3423_POST_FREEZE = {"tema_dema", "rsi_oversold"}   # S6-B3423 (2026-12-01): DUAL-SELF, each its own mirror
 
 def test_b3137_owner_closure_register_is_strict_and_matches_the_roster(tmp_path):
     """S6-B3135a: every record carries the owner's words and date, and the
@@ -51387,7 +51387,7 @@ def test_b3137_owner_closure_register_is_strict_and_matches_the_roster(tmp_path)
 def test_b3137_the_whole_phase1b_roster_is_closed_at_launch(monkeypatch):
     """S6-B3135 (owner ruling 2026-09-29, '2 yes. No more retesting'): the
     launch gate's CLOSED set is every roster member (31 at S6-B3135; 33 since
-    S6-B3145, owner 2026-10-13) - read
+    S6-B3145, 2026-10-13; 35 since S6-B3423, 2026-12-01) - read
     through the one membership reader - not the admissions file plus one
     roster line (18 of 31 before this batch). must-FIRE on each of the 13
     members the old gate let through; must-QUIET on a non-member (the live
@@ -51399,8 +51399,8 @@ def test_b3137_the_whole_phase1b_roster_is_closed_at_launch(monkeypatch):
     adm, why = pvt.phase1b_admitted(root)
     assert not why, why
     mem = pm.members(root)
-    assert len(mem) == 33 and set(mem) <= adm, sorted(set(mem) - adm)
-    assert _B3145_POST_FREEZE <= set(mem)
+    assert len(mem) == 35 and set(mem) <= adm, sorted(set(mem) - adm)
+    assert _B3145_POST_FREEZE | _B3423_POST_FREEZE <= set(mem)
     old_hole = {"52w_high_breakout_pullback_long",
                 "52w_low_breakdown_pullback_short", "mfi_overbought_short",
                 "mfi_oversold_with_smart_money_long", "poc_magnet_long",
@@ -51427,8 +51427,8 @@ def test_b3137_the_whole_phase1b_roster_is_closed_at_launch(monkeypatch):
     adm0, why0 = pvt.phase1b_admitted(root)
     assert not why0 and old_hole.isdisjoint(adm0), sorted(old_hole & adm0)
     # 18 before S6-B3145; the admissions file now carries the pairs long and
-    # the roster line its mirror (owner 2026-10-13) - named, never a wildcard
-    assert len(adm0) == 20 and _B3145_POST_FREEZE <= adm0, len(adm0)
+    # the roster line its mirror (2026-10-13), and tema_dema and rsi_oversold (S6-B3423) - named
+    assert len(adm0) == 22 and _B3145_POST_FREEZE | _B3423_POST_FREEZE <= adm0, len(adm0)
     # fail CLOSED: an unreadable membership refuses everything, member or not
     def _boom(*a, **k):
         raise FileNotFoundError("b1453 sidecar missing")
@@ -51565,8 +51565,8 @@ def test_b3137_rederived_net_never_shows_a_stale_stored_psr(tmp_path, monkeypatc
 
 def test_b3137_after_costs_headline_on_the_real_roster(tmp_path):
     """S6-B3136's headline, derived: 7 funnel cells (net basis by
-    construction) + 16 admissions = 23 long lines (S6-B3145 added the pairs
-    line, 2026-10-13); 20 clear all six gates on
+    construction) + 18 admissions = 25 long lines (S6-B3145 the pairs line; S6-B3423
+    tema_dema and rsi_oversold, 2026-12-01); 22 clear all six gates on
     current code; three_white_soldiers and pead_with_smart_money_long miss;
     smc_breaker_block_long misses once its re-derivation exists and is named
     undetermined until then - never counted either way."""
@@ -51577,8 +51577,8 @@ def test_b3137_after_costs_headline_on_the_real_roster(tmp_path):
     cells = json.loads((root / "output_audit" / "b1453_phase_1b_roster.json")
                        .read_text(encoding="utf-8"))["roster"]
     res = b.net_clearance(adms, cells)
-    assert res["total"] == 23 and len(res["clear"]) == 20, res
-    assert "pairs_mean_reversion_long" in res["clear"], res
+    assert res["total"] == 25 and len(res["clear"]) == 22, res
+    assert {"pairs_mean_reversion_long", "tema_dema", "rsi_oversold"} <= set(res["clear"]), res
     assert {"three_white_soldiers", "pead_with_smart_money_long"} <= set(res["miss"])
     assert "smc_breaker_block_long" in set(res["miss"]) | set(res["undetermined"])
     for a in adms:
@@ -51586,9 +51586,9 @@ def test_b3137_after_costs_headline_on_the_real_roster(tmp_path):
             a["net_near_miss"] = dict(a["net_near_miss"],
                                       psr_source=str(_b3137_drift_doc(tmp_path)))
     res = b.net_clearance(adms, cells)
-    assert (len(res["clear"]), len(res["miss"]), res["undetermined"]) == (20, 3, [])
+    assert (len(res["clear"]), len(res["miss"]), res["undetermined"]) == (22, 3, [])
     line = b.net_headline(res)
-    assert "20 of 23 long lines clear all six live gates" in line
+    assert "22 of 25 long lines clear all six live gates" in line
     assert all(f"`{m}`" in line for m in _B3137_NEAR)
 
 
@@ -51622,7 +51622,7 @@ def test_b3137_the_rendered_table_shows_the_rederived_psr(tmp_path):
     raw = {a["strategy"]: ((a.get("net_rescore") or {}).get("raw") or {}).get("psr")
            for a in src["admissions"]}
     rows = [l for l in out if l.startswith("| `")]
-    assert len(rows) == len(src["admissions"]) == 16, len(rows)   # + S6-B3145
+    assert len(rows) == len(src["admissions"]) == 18, len(rows)   # + S6-B3145, + S6-B3423 (2)
     by = {x["strategy"]: x for x in src["admissions"]}
     for l in rows:
         name, cell = l.split("`")[1], l.split("|")[11].strip()
@@ -51664,15 +51664,15 @@ def test_b3139_headline_moves_with_the_smc_figure_not_a_literal(tmp_path):
     """S6-B3136 council: the literal '19 of 22' pin passes whether smc is a
     miss or undetermined, so these MUTATION pins make the headline prove it
     is derived: a re-derivation at psr 0.96 clearing all six gates renders
-    21 of 23 (20 of 22 before the S6-B3145 pairs line, 2026-10-13); the same
+    23 of 25 (21 of 23 before S6-B3423's two lines, 2026-12-01); the same
     figure under a STALE metric-code stamp, an unstamped artifact or an
-    absent one renders smc 'Not yet re-derived' (20 of 23,
+    absent one renders smc 'Not yet re-derived' (22 of 25,
     one undetermined) - never the figure."""
     b, adms, cells = _b3139_roster_inputs()
     ok = _b3139_with_smc_source(adms, _b3137_drift_doc(tmp_path, psr=0.96, clears=True))
     res = b.net_clearance(ok, cells)
-    assert (len(res["clear"]), res["total"], res["undetermined"]) == (21, 23, []), res
-    assert "21 of 23 long lines clear all six live gates" in b.net_headline(res)
+    assert (len(res["clear"]), res["total"], res["undetermined"]) == (23, 25, []), res
+    assert "23 of 25 long lines clear all six live gates" in b.net_headline(res)
     for stamp in ("0" * 64, None):
         (tmp_path / str(stamp)[:1]).mkdir()
         stale = _b3139_with_smc_source(
@@ -51680,7 +51680,7 @@ def test_b3139_headline_moves_with_the_smc_figure_not_a_literal(tmp_path):
                                    stamp=stamp))
         res = b.net_clearance(stale, cells)
         assert res["undetermined"] == ["smc_breaker_block_long"], (stamp, res)
-        assert len(res["clear"]) == 20, (stamp, res)
+        assert len(res["clear"]) == 22, (stamp, res)
         line = b.net_headline(res)
         assert "Not yet re-derived (1): `smc_breaker_block_long`" in line, line
         net, kind, src = b.rederived_net(
@@ -51688,7 +51688,7 @@ def test_b3139_headline_moves_with_the_smc_figure_not_a_literal(tmp_path):
         assert net is None and "re-derive before quoting" in src, src
     absent = _b3139_with_smc_source(adms, tmp_path / "absent.json")
     res = b.net_clearance(absent, cells)
-    assert res["undetermined"] == ["smc_breaker_block_long"] and len(res["clear"]) == 20
+    assert res["undetermined"] == ["smc_breaker_block_long"] and len(res["clear"]) == 22
 
 
 def test_b3139_psr_cell_reads_pending_under_a_stale_metric_code_stamp(tmp_path):
@@ -51997,7 +51997,7 @@ def test_b3139_the_frozen_closed_set_is_the_rulings_31_names():
     # the freeze guards REMOVAL; an admission ruled after it GROWS the derived
     # membership, and every such name is named with its ruling (S6-B3145)
     assert set(doc["names"]) == pm.frozen_closed_set() <= set(pm.members())
-    assert set(pm.members()) - pm.frozen_closed_set() == _B3145_POST_FREEZE
+    assert set(pm.members()) - pm.frozen_closed_set() == _B3145_POST_FREEZE | _B3423_POST_FREEZE
     assert pm.removed_since_freeze() == []
 
 
@@ -55644,7 +55644,7 @@ def test_b3158_every_build_frame_caller_redirects_to_the_subject_run_dir(tmp_pat
 
     live = callers(root / "scripts")
     assert set(live) == {"breadth_step1_grid.py", "breadth_step2_read.py",
-                         "breadth_holdout_null.py"}, (
+                         "breadth_holdout_null.py", "rescore_admissions_net.py"}, (   # + S6-B3461's reproduce_breadth_line
         f"build_frame callers changed: {sorted(live)} - a new scorer must "
         "redirect its frame to the subject run-dir recorded as cube_dir "
         "(S6-B3158); review it, then add it here")
@@ -58662,7 +58662,7 @@ def test_b3204_portfolio_resolution_covers_every_admission():
     assert bad["resolution"] == "REFUSED" and "missing" in bad["reason"], bad
 
     res = bpp.resolve()
-    assert res["admissions"] == 16, res["admissions"]
+    assert res["admissions"] == 18, res["admissions"]   # + S6-B3423's two (2026-12-01)
     # S6-B3198: cube directories are never committed, so in a clean checkout
     # a refusal whose reason is DATA ABSENCE (a trade file or grid artifact
     # not on disk) is the environment, not the resolver - and any other
@@ -58672,11 +58672,11 @@ def test_b3204_portfolio_resolution_covers_every_admission():
                     or "grid artifact missing" in r["reason"])]
     if _absent and len(_absent) == len(res["refused"]):
         import pytest as _pytest
-        _pytest.skip(f"the must-fire arm passed; {len(_absent)} of 16 admissions' "
+        _pytest.skip(f"the must-fire arm passed; {len(_absent)} of {res['admissions']} admissions' "
                      "trade sources are absent - cube directories are never "
                      "committed (S6-B3198), so live resolution is checked only "
                      "where they exist")
-    assert res["resolved"] == 16 and res["refused"] == [], res["refused"]
+    assert res["resolved"] == 18 and res["refused"] == [], res["refused"]
     cubes = {r["cube"] for r in res["rows"]}
     # the three direct Step-2 cubes plus the R5 merged re-score source
     assert "output_r5_merged_1_7" in cubes
@@ -58692,7 +58692,7 @@ def test_b3204_portfolio_count_gate_and_artifact():
     exact match and REFUSES a mismatch on either count (both directions); the
     first build took all 437 smc cube rows for a 180-trade line, caught
     before any figure was reported. (b) The committed portfolio artifact
-    carries all 16 lines reproduced, the full / in-sample / holdout windows,
+    carries every admission's line reproduced (18), the full / in-sample / holdout windows,
     and BOTH per-line legs (L525: a pooled IS-vs-holdout gap is decomposed
     per line before it is explained); smc carries its admitted 180 trades."""
     import json as _json
@@ -58716,7 +58716,7 @@ def test_b3204_portfolio_count_gate_and_artifact():
     d = _json.loads((root / "output_audit" / "b3204_portfolio_eval.json")
                     .read_text(encoding="utf-8"))
     assert d["status"] == "OK"
-    assert len(d["lines"]) == 16
+    assert len(d["lines"]) == len(bpp.load_admissions()) == 18   # tied to the register (S6-B3461)
     assert all(l["status"] == "OK" for l in d["lines"]), [
         l["strategy"] for l in d["lines"] if l["status"] != "OK"]
     smc = next(l for l in d["lines"] if l["strategy"] == "smc_breaker_block_long")
@@ -58724,7 +58724,7 @@ def test_b3204_portfolio_count_gate_and_artifact():
     for w in ("full", "in_sample", "holdout"):
         assert d["portfolio"][w]["sharpe"] is not None, w
     assert set(d["per_line_holdout"]) == set(d["per_line_in_sample"])
-    assert len(d["per_line_in_sample"]) == 16
+    assert len(d["per_line_in_sample"]) == len(d["lines"]) == 18
     # the CONTROL rides the artifact: every admitted line is LONG, so the
     # portfolio is read against SPY over the same two windows, never alone
     for w in ("in_sample", "holdout"):
@@ -61774,8 +61774,8 @@ def test_b3258_exit_cube_count_rides_beside_the_trade_log_count(tmp_path):
     # which left the TIGHTEN lane as CLOSED-NO-READ (S6-B3303) - a departed record;
     # r151: minus williams_r_oversold, DONE-OWNER-CLOSED (S6-B3247), departed the same way;
     # r205b: plus rsi_oversold_with_smart_money_long, NONE -> BOTH once S6-B3428 (a)
-    # restored its RSI level
-    assert carried == 39, carried
+    # restored its RSI level; r218b: minus tema_dema, ADMITTED (S6-B3423), its charter archived
+    assert carried == 38, carried
 
 
 def test_b3237a_regime_entries_are_ruled_at_admission(tmp_path):
@@ -61785,7 +61785,7 @@ def test_b3237a_regime_entries_are_ruled_at_admission(tmp_path):
     admission (runbook 6.3 step 5) - names an admitted strategy that holds a
     LIMITING entry the audit measured and carries no regime_entry_ruling.
     Pinned on planted admissions both ways, on the audit fail-closed, on
-    the live 0 of 16, and on the runbook step."""
+    the live 1 of 18 (tema_dema, S6-B3423), and on the runbook step."""
     import json
     import sys
     from pathlib import Path as _P
@@ -61805,14 +61805,14 @@ def test_b3237a_regime_entries_are_ruled_at_admission(tmp_path):
     assert bpr.unruled_regime_entries(adms, aud) == []
     with pytest.raises(FileNotFoundError):
         bpr.unruled_regime_entries(adms, tmp_path / "absent.json")
-    # live: the 15 limiting entries hold no admission today
+    # live: 1 of the 15 limiting entries now holds an admission - tema_dema's {bear}, unruled (S6-B3423 step 10)
     live = bpr.load_admissions(None)
-    assert len(live) == 16 and bpr.unruled_regime_entries(live) == []
+    assert len(live) == 18 and bpr.unruled_regime_entries(live) == ["tema_dema"]
     d = json.loads(bpr.REGIME_AUDIT.read_text(encoding="utf-8"))
     assert sum(1 for r in d["results"]
                if frozenset(r["current_regimes"]) != bpr.ALL_REGIMES) == 15
     roster = (root / "PHASE_1B_ROSTER.md").read_text(encoding="utf-8")
-    assert "REGIME ENTRY UNRULED" not in roster
+    assert [l.split(":** ", 1)[1].split(" - ")[0] for l in roster.splitlines() if l.startswith("**REGIME ENTRY UNRULED")] == ["`tema_dema`"]
     # the wiring: the admissions section calls it (L654)
     import ast as _ast
     src = (root / "scripts" / "build_phase_1b_roster.py").read_text(encoding="utf-8")
@@ -64635,7 +64635,7 @@ def test_b3298_every_window_stat_names_both_bounds():
     window. (1) STRUCTURE: every _window_stats call in the builder passes lo=
     AND hi=; (2) every blend and per-line window carries window_bdays, its own business-
     day count (the series' calendar, pd.bdate_range), and the committed
-    artifacts' day counts fit inside it - the blend's three windows, its 16+16
+    artifacts' day counts fit inside it - the blend's three windows, its 18+18
     per-line legs and the correlation mode's holdout blend."""
     import ast as _ast
     import json as _json
@@ -64670,7 +64670,7 @@ def test_b3298_every_window_stat_names_both_bounds():
     bad = {w: d["portfolio"][w] for w in win if not fits(d["portfolio"][w], w)}
     assert not bad, (win, bad)
     for leg, w in (("per_line_holdout", "holdout"), ("per_line_in_sample", "in_sample")):
-        assert len(d[leg]) == 16, (leg, len(d[leg]))
+        assert len(d[leg]) == 18, (leg, len(d[leg]))
         bad = {s: v for s, v in d[leg].items() if not fits(v, w)}
         assert not bad, (leg, bad)
     c = _json.loads((root / "output_audit" / "b3288_selected_exit_correlation.json")
@@ -77402,22 +77402,20 @@ def test_b3398a_make_spec_discloses_the_stream_lane_and_survival(monkeypatch, ca
 
 def test_b3454_holdout_read_packet_is_generated_and_gated():
     """S6-B3454 (B3139q-r217, L1019): a holdout read put to the owner comes from
-    the generated packet. (1) The verbatim B3139q-r216 decision rows fire with
-    no packet run and are quiet once holdout_packet.py ran; a results table
-    reporting reads is quiet. (2) The shared decision-table reader reads a 'My
-    recommendation' header - the r216 header, which the launch-price scan's
-    'rec' prefix did not read - so an unpriced launch row under it now fires.
-    (3) The packet's classifier and survivor rules on artifact-shaped dicts:
-    depth by preregistration_refusal, breadth by its own null at the S6-B3206
-    bar with a positive best. (4) preflight on a live committed surface through
-    its seams: complete coverage and no prior read is READY; an unwaived Table A
-    level is REFUSED, named, with the waiver as what clears it; a prior read is
-    a DISCLOSED-RE-READ. (5) build() over batch 2's 12 live Step-1 artifacts with
-    the seams held clean: 8 survivors (3 depth, 5 breadth), the 4 noise-refused
-    depth surfaces excluded, and a subject's second read - the breadth read of a
-    strategy whose depth line reads first - a DISCLOSED-RE-READ (3 of 8).
-    (6) Wired in main's scan list; the corpus incident fires and its twins do
-    not."""
+    the generated packet. (1) The verbatim B3139q-r216 decision rows fire with no
+    packet run and are quiet once holdout_packet.py ran; a results table is quiet.
+    (2) The shared decision-table reader reads a 'My recommendation' header (the
+    launch-price scan's 'rec' prefix did not), so an unpriced launch row fires.
+    (3) The classifier and survivor rules on artifact-shaped dicts: depth by
+    preregistration_refusal, breadth by its own null at the S6-B3206 bar with a
+    positive best. (4) preflight on a live surface of a subject NOT admitted:
+    complete coverage and no prior read is READY; an unwaived Table A level is
+    REFUSED, named, the waiver what clears it; a prior read is DISCLOSED-RE-READ;
+    an admitted subject's surface (tema_dema, S6-B3423) is REFUSED by name.
+    (5) build() over batch 2's 12 Step-1 artifacts, seams held clean: 8 survivors
+    (3 depth, 5 breadth), 5 READY - tema_dema's 2 rows and rsi_oversold's 1 refused
+    as admitted - the 4 noise-refused depth surfaces excluded, 3 DISCLOSED-RE-READ.
+    (6) Wired in main's scan list; the corpus incident fires, its twins do not."""
     import inspect as _insp
     import sys
     from pathlib import Path as _P
@@ -77458,7 +77456,7 @@ def test_b3454_holdout_read_packet_is_generated_and_gated():
     assert not hp.survivor("depth", noise)[0] and "noise" in hp.survivor("depth", noise)[1]
     # (4)
     import json as _jsn
-    rel = "output_audit/b3423_tema_dema_long_net_step1_ao_surface.json"
+    rel = "output_audit/b3423_m_and_a_target_long_net_step1_accum_surface.json"   # not admitted
     doc = _jsn.loads((root / rel).read_text(encoding="utf-8"))
     clean = {"evaluable": True, "complete": True, "params": [], "table_a": {}}
     ok = hp.preflight("depth", rel, doc, [], coverage=clean, prior=[])
@@ -77471,6 +77469,8 @@ def test_b3454_holdout_read_packet_is_generated_and_gated():
     assert "producer_level_waivers.json" in " ".join(bad["clears"]), bad
     again = hp.preflight("depth", rel, doc, [], coverage=clean, prior=["x.json"])
     assert again["ready"] and "DISCLOSED-RE-READ" in again["disclosures"][0], again
+    shut = hp.preflight("depth", "output_audit/b3423_tema_dema_long_net_step1_ao_surface.json", _jsn.loads((root / "output_audit" / "b3423_tema_dema_long_net_step1_ao_surface.json").read_text(encoding="utf-8")), [], coverage=clean, prior=[])   # ADMITTED, S6-B3423
+    assert not shut["ready"] and "tema_dema: ALREADY ADMITTED" in shut["refusals"][0] and shut["clears"] == ["the owner's override reopening the strategy"], shut
     # (5)
     import glob as _glob
     paths = sorted(str(_P(p).relative_to(root)).replace(chr(92), "/") for p in
@@ -77479,7 +77479,7 @@ def test_b3454_holdout_read_packet_is_generated_and_gated():
     assert len(paths) == 12, paths
     pk = hp.build(paths, prior_of=lambda s, leg: [], coverage_of=lambda s, ps: clean)
     surv = [r for r in pk["rows"] if r["survivor"]]
-    assert pk["survivors"] == 8 and pk["ready"] == 8, pk["survivors"]
+    assert pk["survivors"] == 8 and pk["ready"] == 5 and sorted((r["strategy"], r["kind"]) for r in surv if not r["ready"]) == [("rsi_oversold", "breadth"), ("tema_dema", "breadth"), ("tema_dema", "depth")], pk["ready"]
     assert sum(1 for r in surv if r["kind"] == "depth") == 3
     assert sum(1 for r in pk["rows"] if not r["survivor"]) == 4
     rer = sorted(r["strategy"] for r in surv if r["read_order"].startswith("DISCLOSED"))
@@ -77837,3 +77837,154 @@ def test_b3448_b2337_segments_equal_get_source_segment():
     for n in ast.walk(ast.parse(real)):
         if isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Assign)):
             assert rseg(n) == ast.get_source_segment(real, n), n.lineno
+
+
+# ================================================================ B3139q-r218b S6-B3461: breadth admissions through their read's own loader
+def test_b3461_breadth_admissions_reproduce_through_their_reads_loader(tmp_path):
+    """S6-B3461 (B3139q-r218b): two defects of one admission ripple, met by the
+    S6-B3423 admissions. The breadth writers label the default cube
+    'output_r5_merged_1_7 (default)', and the portfolio resolver opened that
+    string as a directory and refused both lines (final_bar_exposure's breadth
+    path did the same); and an ALREADY-NET breadth line was rebuilt through
+    cube_frame, which has no leg or survival filter - MEASURED on the live
+    reads, tema_dema's cell took 614 / 87 rows, long and short, against the
+    read's 341 / 54, and rsi_oversold's 363 / 83 against 194 / 54. Arms:
+    (1) pit_axes.cube_dir_path strips one trailing label and nothing else;
+    (2) every scripts/ line reading cube_dir by key calls it or is named here
+    with its use - COMPARE, RECORD or DISPLAY, never opened - and every named
+    site still exists (#279, both directions); (3) reproduce_breadth_line on a
+    planted two-sided cube under a labelled absolute cube_dir: RESCORED on the
+    long leg alone at the admitted exit, while cube_frame's route over the
+    same cell takes the short rows too; refused on a count off by one (naming
+    holdout_n), on a Sharpe off by 0.01, on a leg that is not the admission's
+    direction, and on a read that is not a breadth read; (4) the wiring:
+    _trade_set sends ALREADY-NET breadth reads there with no strategy-name
+    branch for them, and resolve_one resolves a labelled cube_dir; (5) the
+    committed artifacts cover every admission - the resolution resolves all of
+    them, and the blend and the selected-exit correlation carry the three
+    breadth lines as OK, rebuilt through the read's loader."""
+    import ast as _ast
+    import json as _json
+    import sys as _sys
+    from datetime import date as _d, timedelta as _td
+    from pathlib import Path as _P
+    import pandas as _pd
+    root = _P(__file__).resolve().parents[2]
+    sp = str(root / "scripts")
+    if sp not in _sys.path:
+        _sys.path.insert(0, sp)
+    import pit_axes as pa
+    import rescore_admissions_net as ran
+    import build_phase1b_portfolio as bpp
+    # (1) the one parser
+    cdp = pa.cube_dir_path
+    assert cdp("output_r5_merged_1_7 (default)") == "output_r5_merged_1_7"
+    assert cdp("output_pairs_mrl_step2_production") == "output_pairs_mrl_step2_production"
+    assert cdp("C:/x (y)/cube") == "C:/x (y)/cube"            # a parenthesis inside the path stays
+    assert cdp("C:/x (y)/cube (a label)") == "C:/x (y)/cube"
+    assert cdp("") is None and cdp(None) is None and cdp("  out_q  ") == "out_q"
+    # (2) every key read of cube_dir in scripts/: the parser, or a named use
+    named = {
+        ("breadth_holdout_null.py", '_norm(art.get("cube_dir")), _norm(read.get("cube_dir"))'):
+            "COMPARE - two artifacts' cube identity; _norm maps the default label to None",
+        ("breadth_holdout_null.py", "{art.get('cube_dir')!r} but the read scored"): "DISPLAY",
+        ("breadth_holdout_null.py", "{read.get('cube_dir')!r} - the null must price the"): "DISPLAY",
+        ("build_strategy_status.py", 'if d.get("cube_dir") != want:'):
+            "COMPARE - the exit-cube coverage record, written with a plain name",
+        ("build_strategy_status.py", "records cube {d.get('cube_dir')!r}, not {want!r}"): "DISPLAY",
+        ("companions_consistent.py", '"cube_dir": a.get("cube_dir", "output_r5_merged_1_7 (default)"),'):
+            "RECORD - the screens' own label copied into the consistency record",
+        ("exit_cube_coverage.py", "{rec['cube_dir']}: {rec['missing']} of {rec['closed_fires']}"): "DISPLAY",
+        ("postconfig_report.py", "# POST-CONFIG BATTERY REPORT - {rep['cube_dir']}"): "DISPLAY",
+        ("postconfig_report.py", "output_audit/{rep['cube_dir']}_grid_auto.json"):
+            "DISPLAY - a path named in the report text, not opened",
+    }
+    keys = ('get("cube_dir"', "get('cube_dir'", '["cube_dir"]', "['cube_dir']")
+    seen, loose = set(), []
+    for p in sorted((root / "scripts").rglob("*.py")):
+        for n, ln in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if not any(k in ln for k in keys) or "cube_dir_path(" in ln:
+                continue
+            hit = [k for k in named if k[0] == p.name and k[1] in ln]
+            if hit:
+                seen.update(hit)
+            else:
+                loose.append(f"{p.name}:{n}: {ln.strip()[:100]}")
+    assert not loose, ("a cube_dir read that neither calls pit_axes.cube_dir_path nor "
+                       "is named here with its use (S6-B3461)", loose)
+    assert seen == set(named), sorted(set(named) - seen)     # every named site still exists
+    # (3) a planted two-sided cube: the long cell, a long row outside it, the short branch
+    cube = tmp_path / "cube_x"
+    cube.mkdir()
+    strat, axis = "planted_two_sided", "planted_axis"
+    days = ([_d(2023, 6, 1) + _td(days=k) for k in range(20)]
+            + [_d(2025, 6, 2) + _td(days=k) for k in range(20)])
+    tl_rows, cube_rows = [], []
+
+    def put(tk, day, direction, val, pnl):
+        tl_rows.append({"strategy": strat, "ticker": tk, "entry_date": str(day),
+                        "signals_at_entry": _json.dumps({axis: val})})
+        for ex, bump in (("e1", 0.0), ("e2", 1.0)):
+            cube_rows.append({"strategy": strat, "ticker": tk, "entry_date": str(day),
+                              "direction": direction, "exit_method": ex,
+                              "pnl_pct": pnl + bump, "hold_days": 3})
+    for k, day in enumerate(days):
+        put("L%d" % k, day, "long", 0.9, float((k % 7) - 1.5))      # the admitted cell
+        put("S%d" % k, day, "short", 0.9, -1.0)                      # the short branch, same cell
+    for k, day in enumerate(days[:5]):
+        put("M%d" % k, day, "long", 0.1, 2.0)                        # long, outside the cell
+    _pd.DataFrame(tl_rows).to_csv(cube / "trade_log.csv", index=False)
+    _pd.DataFrame(cube_rows).to_csv(cube / "trade_exit_detail.csv", index=False)
+    exp = _pd.DataFrame([r for r in cube_rows if r["ticker"].startswith("L") and r["exit_method"] == "e1"])
+    exp["entry_date"] = _pd.to_datetime(exp["entry_date"]).dt.date
+    want = ran.score_both(exp)
+    nv = want["net"]
+    assert (want["holdout_n"], want["full_period_n"]) == (20, 40) and nv is not None
+    row = {"axis": axis, "op": "ge", "level": 0.5, "exit": "e1",
+           "holdout_n": want["holdout_n"], "full_n": want["full_period_n"],
+           "holdout_sharpe": nv["sharpe"], "ci_lo": nv["ci_lo"], "psr": nv["psr"],
+           "profit_factor": nv["profit_factor"], "sortino": nv["sortino"]}
+    art = {"breadth_leg": "long", "leg": "long", "basis": "net", "depth_base": None,
+           "cube_dir": str(cube) + " (a planted label)", "rows": [row]}
+    adm = {"strategy": strat, "direction": "long", "exit": "e1",
+           "combination": {"axis": axis, "op": "ge", "level": 0.5}}
+    res, sub = ran.reproduce_breadth_line(adm, art)
+    assert res["status"] == "RESCORED" and res["loader"] == "breadth_step1_grid.build_frame", res
+    assert len(sub) == 40 and set(sub["direction"]) == {"long"} and set(sub["exit_method"]) == {"e1"}
+    cf = ran.cube_frame(cube, strat, [axis])
+    mixed = ran.apply_ops(cf[cf["exit_method"] == "e1"], [(axis, "ge", 0.5)])
+    assert len(mixed) == 80 and set(mixed["direction"]) == {"long", "short"}   # the old route
+    r2, s2 = ran.reproduce_breadth_line(adm, dict(art, rows=[dict(row, holdout_n=row["holdout_n"] + 1)]))
+    assert s2 is None and any(m.startswith("holdout_n") for m in r2["mismatches"]), r2
+    r3, s3 = ran.reproduce_breadth_line(adm, dict(art, rows=[dict(row, holdout_sharpe=row["holdout_sharpe"] + 0.01)]))
+    assert s3 is None and any(m.startswith("sharpe") for m in r3["mismatches"]), r3
+    r4, s4 = ran.reproduce_breadth_line(adm, dict(art, leg="short"))
+    assert s4 is None and "leg" in r4["reason"], r4
+    r5, s5 = ran.reproduce_breadth_line(adm, {k: v for k, v in art.items() if k != "leg"})
+    assert s5 is None and "not a single-axis breadth read" in r5["reason"], r5
+    # (4) the wiring
+    src = (root / "scripts" / "build_phase1b_portfolio.py").read_text(encoding="utf-8")
+    fn = next(n for n in _ast.parse(src).body
+              if isinstance(n, _ast.FunctionDef) and n.name == "_trade_set")
+    calls = {_ast.unparse(n.func) for n in _ast.walk(fn) if isinstance(n, _ast.Call)}
+    assert {"ran.reproduce_breadth_line", "ran.is_breadth_read"} <= calls, calls
+    consts = {n.value for n in _ast.walk(fn) if isinstance(n, _ast.Constant) and isinstance(n.value, str)}
+    assert not consts & {"pairs_mean_reversion_long", "tema_dema", "rsi_oversold"}, consts
+    (tmp_path / "output_audit").mkdir()
+    (tmp_path / "cube_y").mkdir()
+    (tmp_path / "cube_y" / "trade_exit_detail.csv").write_text("x" + chr(10), encoding="utf-8")
+    (tmp_path / "output_audit" / "read.json").write_text(
+        _json.dumps({"cube_dir": "cube_y (default)"}), encoding="utf-8")
+    r = bpp.resolve_one({"strategy": "s", "grid_artifact": "output_audit/read.json"}, root=tmp_path)
+    assert r["resolution"] == "RESOLVED" and r["cube"] == "cube_y", r
+    # (5) the committed artifacts cover every admission
+    n_adm = len(bpp.load_admissions())
+    rd = _json.loads((root / "output_audit" / "b3204_portfolio_resolution.json").read_text(encoding="utf-8"))
+    assert rd["admissions"] == rd["resolved"] == n_adm and rd["refused"] == [], rd["refused"]
+    ev = _json.loads((root / "output_audit" / "b3204_portfolio_eval.json").read_text(encoding="utf-8"))
+    co = _json.loads((root / "output_audit" / "b3288_selected_exit_correlation.json").read_text(encoding="utf-8"))
+    for doc in (ev, co):
+        by = {l["strategy"]: l for l in doc["lines"]}
+        for s, n in (("pairs_mean_reversion_long", 1890), ("tema_dema", 341), ("rsi_oversold", 194)):
+            assert by[s]["status"] == "OK" and by[s]["trades"] == n, (s, by[s])
+            assert "breadth_step1_grid.build_frame" in by[s]["how"], (s, by[s]["how"])

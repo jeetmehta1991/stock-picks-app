@@ -2,7 +2,7 @@
 """S6-B3204 (DECISION A, owner approved 2026-10-18): the Phase-1B PORTFOLIO-UNIT
 evaluation - stage 1, admission -> trade-source resolution.
 
-WHY THIS STAGE EXISTS SEPARATELY. The 16 Step-2 admissions carry heterogeneous
+WHY THIS STAGE EXISTS SEPARATELY. The Step-2 admissions (16 at S6-B3204) carry heterogeneous
 provenance: 3 name a Step-2 cube directly; 13 are offline campaigns whose
 grids re-scored the R5 merged cube (their own _doc lines, or the grader's CUBE
 constant in institutional_companion_grid.py, name output_r5_merged_1_7). A
@@ -66,8 +66,11 @@ def resolve_one(adm: dict, root=None) -> dict:
         cube = name[:-len(GRID_SUFFIX)]
         how = "DIRECT (cube named by the grid artifact's own filename)"
     else:
+        from pit_axes import cube_dir_path
         art = json.loads(gp.read_text(encoding="utf-8"))
-        cd = art.get("cube_dir") or art.get("cube") or ""
+        # S6-B3461: a breadth read labels the default cube
+        # 'output_r5_merged_1_7 (default)' - the label is not part of the path
+        cd = cube_dir_path(art.get("cube_dir") or art.get("cube")) or ""
         doc = str(art.get("_doc") or "")
         if cd:
             cube = cd
@@ -110,50 +113,40 @@ BLEND_OUT = ROOT / "output_audit" / "b3204_portfolio_eval.json"
 # MEDIUM-HIGH tier, 1.5 pct of book (backtest.config position-sizing tiers
 # 5/4/3/1.5/0.75) - DECLARED, since no admitted line carries a ruled tier.
 TRADE_FRACTION = 0.015
-N_ADMISSIONS = 16
 
 
 def _trade_set(adm: dict):
     """One admission's reproduced NET trade set -> (status, reason, frame).
 
-    14 of 16 lines ride scripts/rescore_admissions_net.py's fail-closed
-    reproduction (#290: the raw reconstruction must equal the recorded
-    admission row, or the line is refused). The two ALREADY-NET lines (their
-    reads of record are net-basis) extract directly from their cubes with a
-    count check against the resolution artifact's source."""
+    Every line rides a fail-closed reproduction (#290: the reconstruction
+    must equal the recorded admission row, or the line is refused):
+    smc_breaker_block_long re-diagnosed from OHLCV (_smc_line); every
+    ALREADY-NET breadth read - pairs_mean_reversion_long, tema_dema,
+    rsi_oversold - through its OWN loader with counts and the five net
+    metrics gated (rescore_admissions_net.reproduce_breadth_line, S6-B3461;
+    the pairs-only cube_frame branch it replaced had no leg or survival
+    filter); three_white_soldiers and the R5 re-scores through
+    scripts/rescore_admissions_net.py's other reproductions."""
     import rescore_admissions_net as ran
     strat = adm["strategy"]
     art = json.loads((ROOT / adm["grid_artifact"]).read_text(encoding="utf-8"))
     if strat == "smc_breaker_block_long":
         return _smc_line(adm, art)
-    if strat == "pairs_mean_reversion_long":
-        combo = adm["combination"]
-        cube = ROOT / str(art.get("cube_dir"))
-        f = ran.cube_frame(cube, strat, [combo["axis"]])
-        sub = ran.apply_ops(f[f["exit_method"] == adm["exit"]],
-                            [(combo["axis"], combo["op"],
-                              float(combo["level"]))])
-        row = next((r for r in (art.get("qualifiers_all_six_gates")
-                                or art.get("qualifiers") or [])
-                    if r.get("axis") == combo["axis"]
-                    and r.get("op") == combo["op"]
-                    and abs(float(r.get("level")) - float(combo["level"])) < 1e-9
-                    and r.get("exit") == adm["exit"]), None)
-        if row is None:
-            return ("REFUSED", "admitted pairs cell not found in its read", None)
-        bad = _count_gate(sub, row.get("holdout_n"),
-                          row.get("full_n") or row.get("full_period_n"))
-        if bad:
-            return ("REFUSED", f"pairs count reproduction failed: {bad}", None)
-        return ("OK", "ALREADY-NET read (artifact basis=net); condition "
-                      "re-applied on the Step-2 cube; counts reproduce "
-                      f"{row.get('holdout_n')}/{row.get('full_n')}", sub)
     if strat == "three_white_soldiers":
         res, sub = ran.reproduce_tws_line(adm)
+    elif ((adm.get("net_rescore") or {}).get("status") == "ALREADY-NET"
+          and ran.is_breadth_read(art)):
+        res, sub = ran.reproduce_breadth_line(adm, art)
     else:
         res, sub = ran.reproduce_r5_line(adm, art)
     if sub is None:
-        return ("REFUSED", f"{res.get('status')}: {res.get('reason')}", None)
+        why = "; ".join(str(x) for x in res.get("mismatches") or [])
+        return ("REFUSED", f"{res.get('status')}: {res.get('reason')}"
+                           + (f" ({why})" if why else ""), None)
+    if res.get("loader"):
+        return ("OK", f"reproduced through {res['loader']} (#290 gate, S6-B3461): "
+                      f"counts {res.get('holdout_n')}/{res.get('full_period_n')} and "
+                      "the five net metrics equal the read's row", sub)
     return ("OK", f"reproduced (#290 gate): ops={res.get('ops')}", sub)
 
 
@@ -356,7 +349,7 @@ def blend() -> dict:
     boundary = rc.HO_START      # the IS/HO boundary of record, never retyped
     out = {
         "_doc": ("S6-B3204 (owner approved 2026-10-18): the Phase-1B "
-                 "PORTFOLIO-UNIT evaluation - equal-weight blend of the 16 "
+                 "PORTFOLIO-UNIT evaluation - equal-weight blend of the %d "
                  "admitted lines' reproduced NET trade sets. DISCLOSED-RE-READ:"
                  " the holdout window was read per-strategy at admission; this"
                  " blend re-uses those banked trades and spends no new read. "
@@ -365,7 +358,7 @@ def blend() -> dict:
                  " MDD scale; pnl realized at exit date, so intra-trade "
                  "drawdown is understated. Day counts: Monday-to-Friday "
                  "business days, window_bdays beside each window (S6-B3298);"
-                 " the SPY control counts exchange trading days."),
+                 " the SPY control counts exchange trading days.") % len(frames),
         "basis": "net = roster_core.net_pnl (winsorize %s, cost %s bps)" % (
             rc.WINSORIZE, rc.COST_BPS),
         "trade_fraction": TRADE_FRACTION,

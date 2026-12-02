@@ -293,8 +293,8 @@
    "family_pregate_artifacts": [],
    "pregate_by_membership": [],
    "pregate_by_name_only": [],
-   "status_now": "IN-CAMPAIGN",
-   "stream_now": "NONE",
+   "status_now": "DONE-ADMITTED",
+   "stream_now": "-",
    "lane_declared": "UNDECLARED",
    "lane_entry_rule_met": null,
    "findings": [
@@ -495,8 +495,8 @@
    "family_pregate_artifacts": [],
    "pregate_by_membership": [],
    "pregate_by_name_only": [],
-   "status_now": "IN-CAMPAIGN",
-   "stream_now": "TIGHTEN",
+   "status_now": "DONE-ADMITTED",
+   "stream_now": "-",
    "lane_declared": "UNDECLARED",
    "lane_entry_rule_met": null,
    "findings": [
@@ -526,7 +526,7 @@
   }
  ],
  "view_build": {
-  "source_commit": "10f385df2",
-  "generated_at": "2026-11-16 23:49:34"
+  "source_commit": "e3a09b26b",
+  "generated_at": "2026-12-01 18:56:43"
  }
 }

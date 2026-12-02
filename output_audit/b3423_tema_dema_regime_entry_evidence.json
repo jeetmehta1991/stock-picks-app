@@ -1,0 +1,82 @@
+{
+ "_doc": "S6-B3423 step 6 / runbook 6.3 step 10 (S6-B3237 (A)): tema_dema holds the\nLIMITING regime-affinity entry {\"bear\"} (backtest/engine/regime_selector.py\nSTRATEGY_REGIME_AFFINITY), so its admission needs the owner's\nregime_entry_ruling. This puts the ADMITTED LINE's own trades by regime beside\nthe S6-B3237 in-sample per-side table (output_audit/b3237_regime_entry_evidence.md):\nKEEP = trades entered in the entry's regimes (bear), REMOVE = trades in the long\nside's default regimes (bull, neutral). R5 ran with the affinity OFF (phase\n1a-beta), so both sets are observed. Read-only; writes\noutput_audit/b3423_tema_dema_regime_entry_evidence.json with this source.",
+ "ticket": "S6-B3423",
+ "rule": "runbook 6.3 step 10 / S6-B3237 (A)",
+ "strategy": "tema_dema",
+ "entry": [
+  "bear"
+ ],
+ "line": {
+  "axis": "gold_silver_20d_pct_change",
+  "op": "ge",
+  "level": 0.0367,
+  "exit": "time_stop_10d"
+ },
+ "basis": "net (roster_core.net_pnl via build_frame)",
+ "survival": true,
+ "frame_rows": 23660,
+ "regime_unmatched": 0,
+ "results": {
+  "admitted_line": {
+   "holdout": {
+    "keep_bear": {
+     "n": 12,
+     "mean_net_pct": 9.31,
+     "sharpe": null
+    },
+    "remove_bull_neutral": {
+     "n": 42,
+     "mean_net_pct": 1.633,
+     "sharpe": 0.959
+    },
+    "other_regimes": []
+   },
+   "in_sample": {
+    "keep_bear": {
+     "n": 224,
+     "mean_net_pct": 2.998,
+     "sharpe": 2.35
+    },
+    "remove_bull_neutral": {
+     "n": 63,
+     "mean_net_pct": 1.387,
+     "sharpe": 1.13
+    },
+    "other_regimes": []
+   }
+  },
+  "long_side_unfiltered_same_exit": {
+   "holdout": {
+    "keep_bear": {
+     "n": 18,
+     "mean_net_pct": 7.864,
+     "sharpe": 3.121
+    },
+    "remove_bull_neutral": {
+     "n": 175,
+     "mean_net_pct": -1.003,
+     "sharpe": -0.715
+    },
+    "other_regimes": []
+   },
+   "in_sample": {
+    "keep_bear": {
+     "n": 452,
+     "mean_net_pct": 0.836,
+     "sharpe": 0.548
+    },
+    "remove_bull_neutral": {
+     "n": 265,
+     "mean_net_pct": -0.7,
+     "sharpe": -0.525
+    },
+    "other_regimes": []
+   }
+  }
+ },
+ "in_sample_side_table": "output_audit/b3237_regime_entry_evidence.md row tema_dema: long KEEP 455 @ +3.05, long REMOVE 266 @ -0.40 (prefers KEEP); short KEEP 202 @ -2.19, short REMOVE 701 @ -2.92 (prefers KEEP)",
+ "generator": {
+  "sha256": "2128ccc7488c0eaa4360d2203676c21ccdaac9f99faa51801a842afda6b9a23e",
+  "source": "\"\"\"S6-B3423 step 6 / runbook 6.3 step 10 (S6-B3237 (A)): tema_dema holds the\nLIMITING regime-affinity entry {\"bear\"} (backtest/engine/regime_selector.py\nSTRATEGY_REGIME_AFFINITY), so its admission needs the owner's\nregime_entry_ruling. This puts the ADMITTED LINE's own trades by regime beside\nthe S6-B3237 in-sample per-side table (output_audit/b3237_regime_entry_evidence.md):\nKEEP = trades entered in the entry's regimes (bear), REMOVE = trades in the long\nside's default regimes (bull, neutral). R5 ran with the affinity OFF (phase\n1a-beta), so both sets are observed. Read-only; writes\noutput_audit/b3423_tema_dema_regime_entry_evidence.json with this source.\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\n\nR = Path(\"C:/Users/jeetm/Github/stock-picks-app\")\nsys.path.insert(0, str(R / \"scripts\"))\nsys.path.insert(0, str(R))\nimport pandas as pd  # noqa: E402\nimport roster_core as rc  # noqa: E402\nimport breadth_step1_grid as g  # noqa: E402\n\nS, AX, OP, LEV, EX = \"tema_dema\", \"gold_silver_20d_pct_change\", \"ge\", 0.0367, \"time_stop_10d\"\nKEEP, REMOVE = {\"bear\"}, {\"bull\", \"neutral\"}\nOUT = R / \"output_audit\" / \"b3423_tema_dema_regime_entry_evidence.json\"\nsrc = Path(__file__).read_text(encoding=\"utf-8\")\n\nm, _ = g.build_frame(S, None, [AX], basis=\"net\", leg=\"long\", survival=True)\nparts = []\nfor ch in pd.read_csv(R / \"output_r5_merged_1_7\" / \"trade_log.csv\",\n                      usecols=[\"ticker\", \"entry_date\", \"strategy\", \"direction\", \"regime\"],\n                      chunksize=250_000, low_memory=False):\n    ch = ch[(ch[\"strategy\"] == S) & (ch[\"direction\"] == \"long\")]\n    if len(ch):\n        parts.append(ch)\ntl = pd.concat(parts).drop_duplicates([\"ticker\", \"entry_date\"])\ntl[\"_ed\"] = tl[\"entry_date\"].astype(str).str[:10]\nm = m.copy()\nm[\"_ed\"] = m[\"entry_date\"].astype(str).str[:10]   # merge key only; entry_date stays a date\nm = m.merge(tl[[\"ticker\", \"_ed\", \"regime\"]], on=[\"ticker\", \"_ed\"], how=\"left\")\nunmatched = int(m[\"regime\"].isna().sum())\nif unmatched:\n    raise SystemExit(\"REFUSED: %d frame rows carry no regime from the trade log\" % unmatched)\n\n\ndef stats(rows, full_n):\n    out = {\"n\": int(len(rows)),\n           \"mean_net_pct\": (round(float(rows[\"pnl_pct\"].mean()), 3) if len(rows) else None)}\n    r = rc.evaluate(rows[\"pnl_pct\"], rows[\"hold_days\"], min_n=15, full_period_n=full_n) if len(rows) else None\n    out[\"sharpe\"] = r[\"sharpe\"] if r else None\n    return out\n\n\ncell = m[g._cell_mask(m, AX, OP, LEV) & m[AX].notna()]\nline = cell[cell[\"exit_method\"] == EX]\nside = m[m[\"exit_method\"] == EX]\nres = {}\nfor name, pop in ((\"admitted_line\", line), (\"long_side_unfiltered_same_exit\", side)):\n    blk = {}\n    for win, f in ((\"holdout\", rc.holdout), (\"in_sample\", rc.in_sample)):\n        w = f(pop)\n        blk[win] = {\"keep_\" + \"_\".join(sorted(KEEP)): stats(w[w[\"regime\"].isin(KEEP)], len(pop)),\n                    \"remove_\" + \"_\".join(sorted(REMOVE)): stats(w[w[\"regime\"].isin(REMOVE)], len(pop)),\n                    \"other_regimes\": sorted(set(w[\"regime\"]) - KEEP - REMOVE)}\n    res[name] = blk\nrec = {\"_doc\": __doc__, \"ticket\": \"S6-B3423\", \"rule\": \"runbook 6.3 step 10 / S6-B3237 (A)\",\n       \"strategy\": S, \"entry\": sorted(KEEP), \"line\": {\"axis\": AX, \"op\": OP, \"level\": LEV, \"exit\": EX},\n       \"basis\": \"net (roster_core.net_pnl via build_frame)\", \"survival\": True,\n       \"frame_rows\": int(len(m)), \"regime_unmatched\": unmatched, \"results\": res,\n       \"in_sample_side_table\": \"output_audit/b3237_regime_entry_evidence.md row tema_dema: long KEEP 455 @ +3.05, \"\n                               \"long REMOVE 266 @ -0.40 (prefers KEEP); short KEEP 202 @ -2.19, short REMOVE \"\n                               \"701 @ -2.92 (prefers KEEP)\",\n       \"generator\": {\"sha256\": hashlib.sha256(src.encode(\"utf-8\")).hexdigest(), \"source\": src}}\nOUT.write_text(json.dumps(rec, indent=1, default=str), encoding=\"utf-8\")\nprint(json.dumps(res, indent=1))\nprint(\"->\", OUT)\n"
+ }
+}

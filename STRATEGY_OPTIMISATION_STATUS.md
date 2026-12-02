@@ -5,23 +5,23 @@
 
 **Why this file exists (L802).** Answering *has strategy X been optimised, and what stream is it in* previously required joining four sources by hand - the strategy roster (no per-strategy status), the Phase-1B roster (only what PASSED), the admissions JSON, and the queue (keyed by TICKET, so it cannot be asked about a STRATEGY). A ranking built without that join recommended a family that was already finished.
 
-**Build:** commit 10f385df2 at 2026-11-16 23:49:34 (L803: a copy without this line is a STALE VERSION - trust only the build at HEAD)
+**Build:** commit e3a09b26b at 2026-12-01 18:56:43 (L803: a copy without this line is a STALE VERSION - trust only the build at HEAD)
 
 **Cube:** R5 (output_r5_merged_1_7) | **R5-era screener:** fee970996 | **Step-1 shape:** 200 tickers x 1y | **grid floor:** 100 fires
 
-**Phase 1B roster: 33 distinct = 7 graded funnel cells + 16 Step-2 admissions + 10 short mirrors (23 long / 10 short)** - read from scripts/phase1b_membership.py (S6-B3135). 'DONE - admitted' below counts the Step-2 admissions only; the funnel cells and mirrors carry their own rows.
+**Phase 1B roster: 35 distinct = 7 graded funnel cells + 18 Step-2 admissions + 10 short mirrors (25 long / 10 short)** - read from scripts/phase1b_membership.py (S6-B3135). 'DONE - admitted' below counts the Step-2 admissions only; the funnel cells and mirrors carry their own rows.
 
 ## Totals
 
 | | count |
 |---|---|
 | registered strategies | 225 |
-| DONE - admitted to Phase 1B | 16 |
+| DONE - admitted to Phase 1B | 18 |
 | IN-ROSTER-FUNNEL - a graded 3-cube funnel cell on the Phase 1B roster, terminal (S6-B3135) | 7 |
 | IN-ROSTER-MIRROR - a short mirror on the roster by the mirror policy, ungraded beyond R5, terminal (its Step 2 dropped 2026-10-20, S6-B2420) | 8 |
 | DONE-OWNER-CLOSED - a campaign the owner closed outright, terminal; stays on the roster (S6-B3135a) | 5 |
 | CLOSED-NO-READ - a campaign the owner closed without spending its Step-2 read, terminal (S6-B3303) | 1 |
-| IN-CAMPAIGN - an owner-opened campaign (register), a ticket LIVE | 18 |
+| IN-CAMPAIGN - an owner-opened campaign (register), a ticket LIVE | 16 |
 | STALLED-CAMPAIGN - an owner-opened campaign (register), every ticket terminal (B2833) | 4 |
 | NOT-STARTED | 150 |
 | CLOSED-NEGATIVE - family-pass FAIL, never re-admitted (b2628) | 3 |
@@ -34,10 +34,10 @@
 
 | stream | meaning | count |
 |---|---|---|
-| TIGHTEN | a persisted magnitude can be tightened - OFFLINE, zero engine hours | 9 |
+| TIGHTEN | a persisted magnitude can be tightened - OFFLINE, zero engine hours | 8 |
 | BOTH | tightenable AND fire-starved | 29 |
 | LOOSEN | fire-starved at the current condition - needs a looser producer band, ENGINE | 113 |
-| NONE | no numeric knob and not starved - a BREADTH candidate | 21 |
+| NONE | no numeric knob and not starved - a BREADTH candidate | 20 |
 
 ## Tightening candidates by family - largest families first
 
@@ -49,9 +49,9 @@
 | breakout | 3 |
 | pivot | 3 |
 | candle | 3 |
-| trend | 3 |
 | smc | 3 |
 | mean_reversion | 2 |
+| trend | 2 |
 | chart_pattern | 1 |
 | event_driven | 1 |
 | sec_edgar_sleeve | 1 |
@@ -107,12 +107,12 @@
 | break_retest_volume | breakout | 2164 | 98.6 | YES | 49.6% | BOTH | NOT-STARTED | 2164 of 2164 |
 | pead_long_high_yoy_growth_only | event_driven | 2116 | 194.5 |  | 100.0% | - | DONE-ADMITTED | 2116 of 2116 |
 | institutional_persistent_holders_long | institutional_persistence | 1955 | 179.7 |  | 100.0% | - | PRUNED-DUPLICATE | 1955 of 1955 |
-| rsi_oversold | mean_reversion | 1945 | 178.8 |  | 100.0% | NONE | IN-CAMPAIGN | 1945 of 1945 |
+| rsi_oversold | mean_reversion | 1945 | 178.8 |  | 100.0% | - | DONE-ADMITTED | 1945 of 1945 |
 | institutional_committed_growth_long | institutional_persistence | 1941 | 178.4 | YES | 100.0% | - | DONE-ADMITTED | 1941 of 1941 |
 | risk_off_bond_equity_short | cross_asset | 1895 | 174.2 | YES | UNMEASURED | NONE | NOT-STARTED | 1895 of 1895 |
 | break_retest_confluence | confluence | 1889 | 173.6 |  | 100.0% | NONE | NOT-STARTED | 1889 of 1889 |
 | turtle_soup_short | ict | 1880 | 28.6 | YES | 16.5% | LOOSEN | NOT-STARTED | 1880 of 1880 |
-| tema_dema | trend | 1876 | 124.2 | YES | 72.0% | TIGHTEN | IN-CAMPAIGN | 1876 of 1876 |
+| tema_dema | trend | 1876 | 124.2 | YES | 72.0% | - | DONE-ADMITTED | 1876 of 1876 |
 | institutional_strong_conviction_long | institutional_persistence | 1826 | 167.8 |  | 100.0% | - | DONE-ADMITTED | 1826 of 1826 |
 | naked_poc_retest_long | volume_profile | 1788 | 164.3 | YES | 100.0% | - | DONE-OWNER-CLOSED | 1788 of 1788 |
 | cpr_narrow_momentum_short | confluence | 1696 | 155.9 |  | 100.0% | TIGHTEN | NOT-STARTED | 1696 of 1696 |

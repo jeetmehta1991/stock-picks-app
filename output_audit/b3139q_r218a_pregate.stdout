@@ -1,0 +1,6 @@
+..s..................................................................... [ 81%]
+................                                                         [100%]
+87 passed, 1 skipped in 246.68s (0:04:06)
+pregate_select: 4 changed path(s) -> 88 test(s) (R1 11, R2 53, R3 0, R4 0, R5 0, R6 38, R7 0) - a LOWER bound; the full gate stays the authority
+pregate_select: stamped .pregate_stamp - PASSED on this tree (88 tests, 2026-12-01T23:23:41Z)
+PREGATE_RC=0

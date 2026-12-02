@@ -2276,7 +2276,7 @@ sets the CRITERION - it does not waive the per-step approvals (§0.6).
    ripple list there is (B3115 -> B3116). (c) The row leaves the TIGHTEN lane, so its Table A
    charter in `strategy_optimisation/tighten/` moves to `archive/<date>-<subject>-admission-table-a/`,
    with any live SPECS `evidence` citation and the `strategy_optimisation/README.md` count following
-   it (B3116; test_b2836 holds file-set == lane-set, test_b3167 the README count, test_b3392e every SPECS path citation, S6-B3392).
+   it (B3116; test_b2836 holds file-set == lane-set, test_b3167 the README count, test_b3392e every SPECS path citation, S6-B3392). (d) The Phase-1B portfolio artifacts follow the new register: `scripts/build_phase1b_portfolio.py --resolve`, `--blend` and `--correlation` regenerate `output_audit/b3204_portfolio_resolution.json`, `b3204_portfolio_eval.json` and `b3288_selected_exit_correlation.json` (test_b3204 and test_b3288 hold them to the register; a breadth admission's line is rebuilt through its read's own loader, S6-B3461, test_b3461).
 10. **Rule the strategy's REGIME-AFFINITY entry at its admission** (S6-B3237 (A), owner
    2026-10-22): every entry is kept until then (test_b3392c freezes the keys by name, S6-B3392). Where the admitted strategy holds a LIMITING entry the
    S6-B3237 audit measured, put its per-side in-sample table

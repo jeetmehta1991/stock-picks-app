@@ -76,25 +76,19 @@ def cube_exposure(cube_dir: Path, date: str, tickers: set) -> dict:
 
 
 def _breadth_line(ran, adm: dict, art: dict):
-    """A net-basis breadth read reproduced like reproduce_tws_line: both trade
-    counts exact and the recorded holdout Sharpe on the read's own basis."""
-    combo = adm["combination"]
-    row = next((r for r in art.get("rows", [])
-                if r.get("axis") == combo["axis"] and r.get("op") == combo["op"]
-                and abs(float(r.get("level")) - float(combo["level"])) < 1e-9
-                and r.get("exit") == adm["exit"]), None)
-    if row is None:
-        return {"status": "UNAVAILABLE", "reason": "admitted cell not found"}, None, None
-    cdir = Path(art["cube_dir"])
-    cdir = cdir if cdir.is_absolute() else ROOT / cdir
-    frame = ran.cube_frame(cdir, adm["strategy"], [combo["axis"]])
-    sub = ran.apply_ops(frame[frame["exit_method"] == adm["exit"]],
-                        [(combo["axis"], combo["op"], float(combo["level"]))])
-    sc = ran.score_both(sub)
-    ok = (sc["holdout_n"] == row["holdout_n"] and sc["full_period_n"] == row["full_n"]
-          and abs(float(sc["net"]["sharpe"]) - float(row["holdout_sharpe"])) <= 1e-3)
-    if not ok:
-        return {"status": "UNAVAILABLE", "reason": "reproduction failed (fail closed)"}, None, None
+    """A net-basis breadth read reproduced through the read's OWN loader
+    (rescore_admissions_net.reproduce_breadth_line, S6-B3461): its leg,
+    survival flag and cube label honoured, both trade counts exact and the
+    five net metrics equal to the read's row. The cube_frame route it
+    replaced had no leg filter - a two-sided strategy's line took its short
+    branch's rows - and opened 'output_r5_merged_1_7 (default)' as a
+    directory."""
+    from pit_axes import cube_dir_path
+    res, sub = ran.reproduce_breadth_line(adm, art)
+    if sub is None:
+        return {"status": "UNAVAILABLE", "reason": res.get("reason")}, None, None
+    cd = cube_dir_path(art.get("cube_dir")) or "output_r5_merged_1_7"
+    cdir = Path(cd) if Path(cd).is_absolute() else ROOT / cd
     return {"status": "RESCORED"}, sub, cdir
 
 
@@ -116,8 +110,9 @@ def admitted_exposure(date: str, tickers: set) -> dict:
             continue
         art = json.loads((ROOT / adm["grid_artifact"]).read_text(encoding="utf-8"))
         if strat == "three_white_soldiers":
+            from pit_axes import cube_dir_path
             res, sub = ran.reproduce_tws_line(adm)
-            cdir = ROOT / art["cube_dir"]
+            cdir = ROOT / cube_dir_path(art["cube_dir"])
         elif str(art.get("basis")) == "net":
             res, sub, cdir = _breadth_line(ran, adm, art)
         else:

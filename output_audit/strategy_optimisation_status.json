@@ -1,8 +1,8 @@
 {
   "generator": "scripts/build_strategy_status.py",
   "build": {
-    "source_commit": "10f385df2",
-    "generated_at": "2026-11-16 23:49:34"
+    "source_commit": "e3a09b26b",
+    "generated_at": "2026-12-01 18:56:43"
   },
   "cube": "C:\\Users\\jeetm\\Github\\stock-picks-app\\output_r5_merged_1_7",
   "r5_screener_commit": "fee970996",
@@ -51,11 +51,11 @@
   ],
   "phase1b_roster": {
     "funnel_cells": 7,
-    "step2_admissions": 16,
+    "step2_admissions": 18,
     "mirrors": 10,
-    "long": 23,
+    "long": 25,
     "short": 10,
-    "total": 33
+    "total": 35
   },
   "owner_closures": [
     "bollinger_lower",
@@ -773,7 +773,9 @@
         "S6-B3397",
         "S6-B3415",
         "S6-B3427",
-        "S6-B3429"
+        "S6-B3429",
+        "S6-B3455",
+        "S6-B3455a"
       ],
       "admitted": false,
       "roster_roles": [],
@@ -3658,7 +3660,8 @@
       "mention_tickets": [
         "S6-B3305",
         "S6-B3308",
-        "S6-B3423"
+        "S6-B3423",
+        "S6-B3455"
       ],
       "admitted": false,
       "roster_roles": [],
@@ -4619,7 +4622,9 @@
         "S6-B3204",
         "S6-B3321",
         "S6-B3385",
-        "S6-B3397"
+        "S6-B3397",
+        "S6-B3455",
+        "S6-B3457"
       ],
       "admitted": true,
       "roster_roles": [
@@ -4820,7 +4825,8 @@
         "S6-B3139am",
         "S6-B3210",
         "S6-B3298",
-        "S6-B3395"
+        "S6-B3395",
+        "S6-B3423"
       ],
       "admitted": true,
       "roster_roles": [
@@ -6073,7 +6079,7 @@
       "projected_current_gate": 178.8,
       "isolated_step1_check": null,
       "reopen_candidate": false,
-      "stream": "NONE",
+      "stream": "-",
       "tightenable_keys": {},
       "tickets": [
         "S6-B3423"
@@ -6088,11 +6094,14 @@
         "S6-B2649",
         "S6-B3221",
         "S6-B3423",
-        "S6-B3429"
+        "S6-B3429",
+        "S6-B3455"
       ],
-      "admitted": false,
-      "roster_roles": [],
-      "status": "IN-CAMPAIGN"
+      "admitted": true,
+      "roster_roles": [
+        "STEP2_ADMISSION"
+      ],
+      "status": "DONE-ADMITTED"
     },
     {
       "strategy": "rsi_oversold_with_smart_money_long",
@@ -7493,8 +7502,11 @@
         "S6-B3223",
         "S6-B3253",
         "S6-B3374",
+        "S6-B3398a",
         "S6-B3423",
-        "S6-B3424"
+        "S6-B3424",
+        "S6-B3455",
+        "S6-B3457"
       ],
       "admitted": false,
       "roster_roles": [],
@@ -7628,7 +7640,7 @@
       "projected_current_gate": 124.2,
       "isolated_step1_check": null,
       "reopen_candidate": false,
-      "stream": "TIGHTEN",
+      "stream": "-",
       "tightenable_keys": {
         "ao": 1.0
       },
@@ -7642,11 +7654,15 @@
         "S6-B3237",
         "S6-B3305",
         "S6-B3308",
-        "S6-B3423"
+        "S6-B3423",
+        "S6-B3424",
+        "S6-B3457"
       ],
-      "admitted": false,
-      "roster_roles": [],
-      "status": "IN-CAMPAIGN"
+      "admitted": true,
+      "roster_roles": [
+        "STEP2_ADMISSION"
+      ],
+      "status": "DONE-ADMITTED"
     },
     {
       "strategy": "three_black_crows_short",
@@ -7808,7 +7824,8 @@
         "S6-B3321",
         "S6-B3385",
         "S6-B3397",
-        "S6-B3422"
+        "S6-B3422",
+        "S6-B3455"
       ],
       "admitted": true,
       "roster_roles": [
@@ -8509,6 +8526,7 @@
         "S6-B3349",
         "S6-B3373",
         "S6-B3375",
+        "S6-B3398a",
         "S6-B3402",
         "S6-B3402a",
         "S6-B3429"

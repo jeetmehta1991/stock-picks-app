@@ -249,8 +249,9 @@ def reproduce_tws_line(adm: dict):
     """(result, sub) - see reproduce_r5_line. three_white_soldiers: the c14 Step-2 cube (depth_base None - the c14
     anatomy lives in the producer), breadth axis re-applied from the admitted
     identity, same loader as the r5 lines."""
+    from pit_axes import cube_dir_path        # S6-B3461: one parser for the label
     art = json.load(open(ROOT / adm["grid_artifact"], encoding="utf-8"))
-    cube_dir = art.get("cube_dir")
+    cube_dir = cube_dir_path(art.get("cube_dir"))
     combo = adm["combination"]
     row = next((r for r in art.get("rows", [])
                 if r.get("axis") == combo["axis"] and r.get("op") == combo["op"]
@@ -277,6 +278,78 @@ def reproduce_tws_line(adm: dict):
     return {"status": "RESCORED", "ops": [combo["op"]],
             "reproduced": tgt, **sc}, sub
 
+
+def is_breadth_read(art: dict) -> bool:
+    """S6-B3461: a breadth Step-2 read written since S6-B3139ag / S6-B3139am
+    (scripts/breadth_step2_read.py) records its leg, its basis, its breadth
+    leg and its graded rows - what reproduce_breadth_line rebuilds from. The
+    tws read of record (b3114) predates leg and basis and keeps its own path."""
+    return all(k in (art or {}) for k in ("breadth_leg", "leg", "basis", "rows"))
+
+
+def reproduce_breadth_line(adm: dict, art: dict):
+    """S6-B3461 (B3139q-r218b): an admission whose read of record is a breadth
+    Step-2 read, rebuilt through THE READ'S OWN LOADER - breadth_step1_grid.
+    build_frame with the read's depth base, leg and survival flag, on the
+    read's own cube (its cube_dir label stripped by pit_axes.cube_dir_path) -
+    and gated (#290) on the read's row: both trade counts exact and all five
+    NET metrics within METRIC_TOL. Returns (result, sub) like its siblings;
+    `sub` carries GROSS pnl_pct - membership does not depend on the basis
+    (build_frame's basis only rewrites pnl_pct) and every caller nets once.
+
+    Why not cube_frame, the route the pairs line took: it carries no leg and
+    no survival filter, so a two-sided strategy's line (tema_dema and
+    rsi_oversold, both DUAL-SELF) takes its short branch's rows too, and an
+    R5 fire the current gate no longer keeps."""
+    import breadth_step1_grid as g
+    from pit_axes import cube_dir_path
+    strat = adm["strategy"]
+    combo = adm.get("combination") or {}
+    if not is_breadth_read(art) or not {"axis", "op", "level"} <= set(combo):
+        return {"status": "NET-RESCORE-UNAVAILABLE",
+                "reason": "not a single-axis breadth read (S6-B3461)"}, None
+    leg = art.get("leg") or "both"
+    if leg not in (adm.get("direction"), "both"):
+        return {"status": "NET-RESCORE-UNAVAILABLE",
+                "reason": f"the read's leg {leg!r} is not the admission's "
+                          f"direction {adm.get('direction')!r}"}, None
+    lev = float(combo["level"])
+    hits = [r for r in art.get("rows") or []
+            if r.get("axis") == combo["axis"] and r.get("op") == combo["op"]
+            and r.get("exit") == adm["exit"] and r.get("level") is not None
+            and abs(float(r["level"]) - lev) < 1e-9]
+    if len(hits) != 1:
+        return {"status": "NET-RESCORE-UNAVAILABLE",
+                "reason": f"{len(hits)} rows of the read match the admitted cell"}, None
+    row = hits[0]
+    cd = cube_dir_path(art.get("cube_dir")) or "output_r5_merged_1_7"
+    base = Path(cd) if Path(cd).is_absolute() else ROOT / cd
+    saved = (g.CUBE, g.TRADE_LOG)
+    try:
+        g.CUBE = base / "trade_exit_detail.csv"
+        g.TRADE_LOG = base / "trade_log.csv"
+        m, _ = g.build_frame(strat, art.get("depth_base"), [combo["axis"]],
+                             basis="gross", leg=leg, survival=bool(art.get("survival")))
+    except SystemExit as exc:             # the loader refuses by SystemExit
+        return {"status": "NET-RESCORE-UNAVAILABLE", "reason": str(exc)}, None
+    finally:
+        g.CUBE, g.TRADE_LOG = saved
+    cell = m[g._cell_mask(m, combo["axis"], combo["op"], lev) & m[combo["axis"]].notna()]
+    sub = cell[cell["exit_method"] == adm["exit"]]
+    sc = score_both(sub)
+    tgt = {"sharpe": row.get("holdout_sharpe"), "ci_lo": row.get("ci_lo"),
+           "psr": row.get("psr"), "profit_factor": row.get("profit_factor"),
+           "sortino": row.get("sortino"), "holdout_n": row.get("holdout_n"),
+           "full_period_n": row.get("full_n")}
+    bad = _explained(repro_ok(sc["net"], tgt, sc["holdout_n"],
+                              sc["full_period_n"]), sub)
+    if bad:
+        return {"status": "NET-RESCORE-UNAVAILABLE",
+                "reason": "breadth-read reproduction failed (fail closed)",
+                "mismatches": bad}, None
+    return {"status": "RESCORED", "ops": [combo["op"]],
+            "loader": "breadth_step1_grid.build_frame",
+            "reproduced": tgt, **sc}, sub
 
 def already_net_reason(adm: dict, art: dict):
     """S6-B3145: the reason an admission needs NO re-score, or None. Decided

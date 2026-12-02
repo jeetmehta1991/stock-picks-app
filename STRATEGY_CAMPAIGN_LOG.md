@@ -3112,6 +3112,15 @@ ticket holds a ranked Step-1 list - how the view should show that work is the ow
 - **Not point-in-time (S6-B3455):** an axis whose stored values in R5 pre-date its producer's correction is named in each read and re-priced away; S6-B3139ar's ruling had dropped the COT axis from bollinger_lower's grid, and the rule reached no grid builder (this turn's Phase-5 lesson). Whether a grid may carry such an axis is S6-B3455a.
 - **Waits on:** the owner's admission rulings (S6-B3423 step 6) and S6-B3455a.
 
+### Q.7 Batch 2 - the admissions (B3139q-r218b; S6-B3423 step 6)
+
+- **The words:** the owner's 'Both, as recommended (Recommended)' (AskUserQuestion, answered 2026-12-01T22:57:42Z) on 'which breadth lines from the 8 holdout reads do you admit to Phase 1B?', and 'Refuse them (Recommended)' on S6-B3455a in the same answers.
+- **Admitted** (identity in output_audit/phase_1b_step2_admissions.json; metrics re-derived by scripts/build_phase_1b_roster.py from each read): tema_dema at gold_silver_20d_pct_change >= 0.0367 @ time_stop_10d - GRID-SELECTED-OWNER-RULED / DISCLOSED-RE-READ / ONE-EPISODE-HOLDOUT; rsi_oversold at sector_strongest_rs <= 0.0287 @ time_stop_20d - GRID-SELECTED-OWNER-RULED / FIRST-READ / D3-DEPARTURE-OWNER-RULED / SELECTION-ADJUSTED-P-0.19. Not admitted: m_and_a_target_long, stochrsi_oversold, morning_star.
+- **Checks** (output_audit/b3423_admission_checks.json, generator embedded): each line, rebuilt through its read's own loader, reproduces the read's full-period and holdout trade counts (2 of 2); the de-dup bound sits below 0.70 against 16 of 16 admitted strategies for each, and the two lines share 0 entries; both are DUAL-SELF (their own short branch is the mirror); each admission's note carries its chance, episode, own-lift and control figures, every one read from the artifacts.
+- **Regime entry:** tema_dema's {bear} entry is UNRULED (runbook 6.3 step 10) - output_audit/b3423_tema_dema_regime_entry_evidence.json puts the line's own trades by regime beside output_audit/b3237_regime_entry_evidence.md; the ruling is the owner's.
+- **Ripples:** tema_dema's Table A charter left tighten/ for archive/2026-12-01-tema-dema-admission-table-a/ (README count 13); both admissions carry the ALREADY-NET block of the S6-B3145 precedent; roster deployable total: 7 graded cells + 6 funnel mirrors + 1 dual self-mirrors + 18 Step-2 admissions + 4 admission mirrors = 35 distinct strategies; after costs: 22 of 25 long lines clear all six live gates on current code; the Phase-1B portfolio artifacts regenerated over the 18 admissions once S6-B3461 let the two breadth lines resolve - the equal-weight holdout blend Sharpe 4.831 on 18 lines (was 4.558 on 16), the selected-exit blend over 25 long members 6.411 (was 6.244 over 23), effective N 13.236 (was 12.165); no new read.
+- **Waits on:** S6-B3455a's grid rebuilds before any further read here (S6-B3249, S6-B3373), and the owner's regime-entry ruling for tema_dema.
+
 ## R. LEVER4 GATE-BUDGET PROGRAMME (four condition-stacked long sides - S6-B1248-LEVER4-GATE-BUDGET)
 
 The runbook's rule is section 4.10; this part records the instance.

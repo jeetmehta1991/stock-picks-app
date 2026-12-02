@@ -1,7 +1,7 @@
 {
   "_doc": "S6-B3204 stage 1 - admission -> trade-source resolution for the Phase-1B portfolio-unit evaluation (owner approved 2026-10-18). Every admission resolves or is REFUSED by name; stage 2 refuses to blend while any row is REFUSED.",
-  "admissions": 16,
-  "resolved": 16,
+  "admissions": 18,
+  "resolved": 18,
   "refused": [],
   "rows": [
     {
@@ -245,6 +245,38 @@
       "how": "DIRECT (artifact's own cube_dir field)",
       "trade_file": "output_pairs_mrl_step2_production/trade_exit_detail.csv",
       "trade_file_bytes": 53190240
+    },
+    {
+      "strategy": "tema_dema",
+      "grid_artifact": "output_audit/b3423_tema_dema_breadth_step2_read_long.json",
+      "combination": {
+        "axis": "gold_silver_20d_pct_change",
+        "op": "ge",
+        "level": 0.0367
+      },
+      "exit": "time_stop_10d",
+      "direction": "long",
+      "resolution": "RESOLVED",
+      "cube": "output_r5_merged_1_7",
+      "how": "DIRECT (artifact's own cube_dir field)",
+      "trade_file": "output_r5_merged_1_7/trade_exit_detail.csv",
+      "trade_file_bytes": 1638534091
+    },
+    {
+      "strategy": "rsi_oversold",
+      "grid_artifact": "output_audit/b3423_rsi_oversold_breadth_step2_read_long.json",
+      "combination": {
+        "axis": "sector_strongest_rs",
+        "op": "le",
+        "level": 0.0287
+      },
+      "exit": "time_stop_20d",
+      "direction": "long",
+      "resolution": "RESOLVED",
+      "cube": "output_r5_merged_1_7",
+      "how": "DIRECT (artifact's own cube_dir field)",
+      "trade_file": "output_r5_merged_1_7/trade_exit_detail.csv",
+      "trade_file_bytes": 1638534091
     }
   ]
 }
